@@ -1,3 +1,4 @@
+# compile, open and watch the PDF
 typw() {
     typst compile "$1" && { okular "${1%.typ}.pdf" & } && typst watch "$1"
 }

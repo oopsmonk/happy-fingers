@@ -10,8 +10,9 @@ bashrc-list() {
 
     awk '
       /^[[:space:]]*#/ { comment = $0; next }
-      /^[a-zA-Z_][a-zA-Z0-9_-]*\(\)/ {
-        match($0, /^[a-zA-Z_][a-zA-Z0-9_-]*/)
+      # Skip functions with a leading underscore: private by convention.
+      /^[a-zA-Z][a-zA-Z0-9_-]*\(\)/ {
+        match($0, /^[a-zA-Z][a-zA-Z0-9_-]*/)
         fname = substr($0, RSTART, RLENGTH)
         sub(/^[[:space:]]*#[[:space:]]*/, "", comment)
         printf "  \033[1;32m%s\033[0m\n    %s\n", fname, comment

@@ -154,10 +154,10 @@ ec2_rsync() {
 }
 
 # Copy files to or from an instance over SSH.
+ec2_scp() {
 # Prefix the remote path with ':' to pick the direction:
 #   ec2_scp i-123 ~/key.pem ubuntu ./notes.txt :/home/ubuntu/   # upload
 #   ec2_scp i-123 ~/key.pem ubuntu :/var/log/syslog ./          # download
-ec2_scp() {
   local id="$1"
   local key_path="$2"
   local user="$3"
