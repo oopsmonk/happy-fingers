@@ -18,8 +18,11 @@ _ec2_public_ip() {
   printf '%s\n' "$ip"
 }
 
-# List all EC2 instances
+# List all EC2 instances (LaunchTime shown in local time)
 ec2_list() {
+  local re='[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}'
+  local line ts
+
   aws ec2 describe-instances \
     --query 'Reservations[].Instances[].[
       InstanceId,
@@ -27,9 +30,18 @@ ec2_list() {
       State.Name,
       InstanceType,
       PrivateIpAddress,
-      PublicIpAddress
+      PublicIpAddress,
+      State.Name==`running` && LaunchTime || `-`
     ]' \
-    --output table
+    --output table \
+  | while IFS= read -r line; do
+      # Same width as the ISO input, so the table stays aligned.
+      if [[ "$line" =~ $re ]]; then
+        ts="${BASH_REMATCH[0]}"
+        line="${line/"$ts"/"$(date -d "$ts" '+%Y-%m-%d %H:%M:%S %z')"}"
+      fi
+      printf '%s\n' "$line"
+    done
 }
 
 # Start an EC2 instance by a given ID
